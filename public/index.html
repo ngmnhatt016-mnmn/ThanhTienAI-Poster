@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThanhTienAI - Chấm điểm Poster</title>
+
+<style>
+* {
+
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f7f6f0;
+    color: #263c30;
+}
+
+/* HEADER */
+header {
+    height: 80px;
+    padding: 0 8%;
+    background: #fffefa;
+    border-bottom: 1px solid #e8e5da;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: #b18b50;
+}
+
+.nav {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #85877d;
+}
+
+/* HERO */
+.hero {
+    text-align: center;
+    padding: 85px 20px 65px;
+    background: #eeefe6;
+}
+
+.tag {
+    color: #a08049;
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    font-family: Georgia, serif;
+    font-size: 55px;
+    font-weight: normal;
+    line-height: 1.3;
+}
+
+.hero h1 span {
+    color: #a08049;
+    font-style: italic;
+}
+
+.hero p {
+    max-width: 580px;
+    margin: 22px auto 0;
+    color: #777c70;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+/* MAIN */
+.container {
+    max-width: 850px;
+    margin: auto;
+    padding: 65px 20px 90px;
+}
+
+.section-title {
+    text-align: center;
+    font-family: Georgia, serif;
+    font-size: 27px;
+    margin-bottom: 12px;
+}
+
+.section-desc {
+    text-align: center;
+    color: #88897e;
+    font-size: 13px;
+    margin-bottom: 32px;
+}
+
+/* UPLOAD */
+.upload-box {
+    background: #fffefa;
+    border: 1px dashed #b8bda9;
+    padding: 50px 20px;
+    text-align: center;
+    border-radius: 8px;
+}
+
+.upload-icon {
+    font-size: 45px;
+    margin-bottom: 18px;
+}
+
+.upload-box h2 {
+    font-family: Georgia, serif;
+    font-weight: normal;
+    font-size: 24px;
+    margin-bottom: 12px;
+}
+
+.upload-box p {
+    color: #99998e;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+.upload-btn {
+    display: inline-block;
+    background: #304b39;
+    color: white;
+    padding: 15px 30px;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.upload-btn:hover {
+    background: #a08049;
+}
+
+#posterInput {
+    display: none;
+}
+
+#preview {
+    display: block;
+    max-width: 100%;
+    max-height: 400px;
+    margin: 30px auto;
+    border-radius: 5px;
+    object-fit: contain;
+}
+
+/* FOOTER */
+footer {
+    background: #fffefa;
+    border-top: 1px solid #e8e5da;
+    padding: 35px 20px;
+    text-align: center;
+    color: #99998e;
+    font-size: 12px;
+    line-height: 2;
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+    header {
+        padding: 0 5%;
+        height: 70px;
+    }
+
+    .logo {
+        font-size: 20px;
+    }
+
+    .nav {
+        font-size: 9px;
+    }
+
+    .hero h1 {
+        font-size: 36px;
+    }
+
+    .hero {
+        padding: 60px 20px;
+    }
+}
+#analyzeBtn {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    margin: 30px auto;
+    padding: 16px 25px;
+    background: #244b3c;
+    color: #f7f1e5;
+    border: 1px solid #c5a46d;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#analyzeBtn:hover {
+    background: #18382d;
+    transform: translateY(-2px);
+}
+
+#analyzeBtn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+/* KẾT QUẢ ĐÁNH GIÁ */
+#result {
+    margin-top: 45px;
+    text-align: left;
+}
+
+.result-card {
+    background: #fffefa;
+    border: 1px solid #e5dfd0;
+    border-radius: 10px;
+    padding: 35px;
+    margin-bottom: 25px;
+}
+
+.result-heading {
+    text-align: center;
+    font-family: Georgia, serif;
+    color: #304b39;
+    font-size: 25px;
+    margin-bottom: 25px;
+}
+
+.score-circle {
+    width: 165px;
+    height: 165px;
+    border: 5px solid #c5a46d;
+    border-radius: 50%;
+    margin: 0 auto 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: #f7f6f0;
+}
+
+.score-number {
+    font-family: Georgia, serif;
+    font-size: 45px;
+    color: #304b39;
+}
+
+.score-label {
+    color: #a08049;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.criteria-item {
+    margin: 23px 0;
+}
+
+.criteria-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 9px;
+    color: #304b39;
+    font-size: 14px;
+}
+
+.progress-bg {
+    height: 9px;
+    background: #e9e7dc;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #a08049;
+    border-radius: 20px;
+}
+
+.criteria-comment {
+    color: #85877d;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-top: 9px;
+}
+
+.feedback-box {
+    background: #f7f6f0;
+    border-left: 3px solid #a08049;
+    padding: 20px;
+    margin-top: 22px;
+    border-radius: 4px;
+}
+
+.feedback-box h3 {
+    font-family: Georgia, serif;
+    font-weight: normal;
+    color: #304b39;
+    margin-bottom: 12px;
+}
+
+.feedback-box p,
+.feedback-box li {
+    color: #777c70;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.feedback-box ul {
+    padding-left: 20px;
+}
+
+#resetBtn {
+    display: block;
+    margin: 25px auto 0;
+    padding: 14px 25px;
+    background: #304b39;
+    color: white;
+    border: 1px solid #c5a46d;
+    cursor: pointer;
+    letter-spacing: 1px;
+}
+
+@media (max-width: 600px) {
+    .result-card {
+        padding: 22px 16px;
+    }
+
+    .score-circle {
+        width: 140px;
+        height: 140px;
+    }
+
+    .score-number {
+        font-size: 38px;
+    }
+}
+.ranking {
+    display: table;
+    margin: -12px auto 30px;
+    padding: 9px 24px;
+    border: 1px solid #c5a46d;
+    border-radius: 30px;
+    background: #f5f0e3;
+    color: #94733e;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">ThanhTien<span>AI.</span></div>
+    <div class="nav">POSTER EVALUATION</div>
+</header>
+
+<section class="hero">
+    <div class="tag">✦ CULTURE · ART · AI ✦</div>
+
+    <h1>
+        Tôn vinh vẻ đẹp<br>
+        <span>Hoa Giấy Thanh Tiên</span>
+    </h1>
+
+    <p>
+        Khám phá khả năng sáng tạo của bạn thông qua
+        công nghệ trí tuệ nhân tạo. Tải poster lên để
+        được phân tích, đánh giá và nhận góp ý từ ThanhTienAI.
+    </p>
+</section>
+
+<main class="container">
+
+    <div class="section-title">
+        Đánh giá tác phẩm của bạn
+    </div>
+
+    <div class="section-desc">
+        Bắt đầu bằng cách tải lên poster bạn đã thiết kế.
+    </div>
+
+    <div class="upload-box">
+
+        <div class="upload-icon">🌸</div>
+
+        <h2>Tải lên Poster</h2>
+
+        <p>Hỗ trợ định dạng JPG, PNG, JPEG và WEBP</p>
+
+        <label for="posterInput" class="upload-btn">
+            CHỌN TÁC PHẨM →
+        </label>
+
+        <input
+            type="file"
+            id="posterInput"
+            accept="image/*"
+        >
+
+        <img id="preview" alt="Poster xem trước">
+
+<button id="analyzeBtn" type="button">
+    PHÂN TÍCH POSTER
+</button>
+
+<div id="result"></div>
+
+    </div>
+
+</main>
+
+<footer>
+    <div>ThanhTienAI</div>
+    PRESERVING TRADITION THROUGH TECHNOLOGY
+    <br>
+    © 2026 ThanhTienAI | Huế, Việt Nam
+</footer>
+
+<script>
+const input = document.getElementById("posterInput");
+const preview = document.getElementById("preview");
+const analyzeBtn = document.getElementById("analyzeBtn");
+const resultBox = document.getElementById("result");
+
+let selectedFile = null;
+
+// 1. TẢI VÀ XEM TRƯỚC ẢNH
+input.addEventListener("change", function() {
+    const file = this.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        alert("Vui lòng chọn ảnh hợp lệ!");
+        return;
+    }
+
+    selectedFile = file;
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+    resultBox.textContent = "";
+});
+
+// 2. GỬI ẢNH CHO AI PHÂN TÍCH
+analyzeBtn.addEventListener("click", async function() {
+    if (!selectedFile) {
+        alert("Vui lòng chọn poster trước!");
+        return;
+    }
+
+    analyzeBtn.disabled = true;
+    analyzeBtn.textContent = "AI ĐANG PHÂN TÍCH...";
+    resultBox.textContent = "Đang phân tích poster...";
+
+    try {
+        const formData = new FormData();
+        formData.append("poster", selectedFile);
+
+        const response = await fetch("/api/score-poster", {
+            method: "POST",
+            body: formData
+        });
+
+        const raw = await response.text();
+
+let data;
+
+try {
+    data = JSON.parse(raw);
+} catch {
+    throw new Error("Server trả về dữ liệu không hợp lệ: " + raw.slice(0, 300));
+}
+
+if (!response.ok) {
+    throw new Error(data.error || "Không thể phân tích poster");
+}
+
+        const criteria = [
+    ["Nội dung", data.content, 30],
+    ["Sáng tạo", data.creativity, 20],
+    ["Bố cục", data.layout, 20],
+    ["Màu sắc", data.color, 15],
+    ["Thông điệp", data.message, 15]
+];
+        const escapeHTML = value =>
+            String(value ?? "").replace(/[&<>"']/g, c => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[c]);
+
+        resultBox.innerHTML = `
+    <div class="result-card">
+        <h2 class="result-heading">KẾT QUẢ ĐÁNH GIÁ</h2>
+
+        <div class="score-circle">
+    <div class="score-number">${escapeHTML(data.total)}</div>
+    <div class="score-label">ĐIỂM / 100</div>
+</div>
+
+<div class="ranking">
+    ${
+        Number(data.total) >= 90 ? "XUẤT SẮC" :
+        Number(data.total) >= 80 ? "TỐT" :
+        Number(data.total) >= 65 ? "KHÁ" :
+        Number(data.total) >= 50 ? "ĐẠT" :
+        "CẦN CẢI THIỆN"
+    }
+</div>
+        <h3 style="color:#304b39; margin-bottom:20px;">
+            Chi tiết đánh giá
+        </h3>
+
+        ${criteria.map(([name, item, max]) => `
+            <div class="criteria-item">
+                <div class="criteria-info">
+                    <strong>${name}</strong>
+                    <strong>${escapeHTML(item?.score)}/${max}</strong>
+                </div>
+
+                <div class="progress-bg">
+                    <div class="progress-fill"
+                         style="width:${Math.max(0, Math.min(100, Number(item?.score) / max * 100 || 0))}%">
+                    </div>
+                </div>
+
+                <p class="criteria-comment">
+                    ${escapeHTML(item?.comment)}
+                </p>
+            </div>
+        `).join("")}
+
+        <div class="feedback-box">
+            <h3>Nhận xét chung</h3>
+            <p>${escapeHTML(data.overall)}</p>
+        </div>
+
+        <div class="feedback-box">
+            <h3>Gợi ý cải thiện</h3>
+            <ul>
+                ${(data.suggestions || []).map(s =>
+                    `<li>${escapeHTML(s)}</li>`
+                ).join("")}
+            </ul>
+        </div>
+
+        <button id="resetBtn" type="button">
+            ĐÁNH GIÁ POSTER KHÁC
+        </button>
+    </div>
+`;
+
+document.getElementById("resetBtn").addEventListener("click", function() {
+    input.value = "";
+    selectedFile = null;
+    preview.src = "";
+    preview.style.display = "none";
+    resultBox.innerHTML = "";
+});
+
+    } catch (error) {
+        resultBox.textContent = "Lỗi: " + error.message;
+    }
+
+    analyzeBtn.disabled = false;
+    analyzeBtn.textContent = "PHÂN TÍCH POSTER";
+});
+</script>
+
+</body>
+</html>
