@@ -356,6 +356,40 @@ footer {
     font-weight: bold;
     letter-spacing: 2px;
 }
+.leaderboard-section {
+    margin: 60px auto;
+    max-width: 900px;
+    padding: 30px 20px;
+}
+
+.leaderboard-list {
+    margin-top: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.leaderboard-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    background: #fffefa;
+    border: 1px solid #e3ddcf;
+    border-radius: 8px;
+}
+
+.leaderboard-rank {
+    color: #a08049;
+    font-weight: bold;
+    margin-right: 15px;
+}
+
+.leaderboard-score {
+    color: #304b39;
+    font-weight: bold;
+    font-size: 20px;
+}
 </style>
 </head>
 
@@ -397,7 +431,23 @@ footer {
 
         <h2>Tải lên Poster</h2>
 
-        <p>Hỗ trợ định dạng JPG, PNG, JPEG và WEBP</p>
+<p>Vui lòng nhập thông tin trước khi gửi tác phẩm dự thi.</p>
+
+<div class="participant-info">
+    <input
+        type="text"
+        id="participantName"
+        placeholder="Họ và tên"
+        maxlength="60"
+    >
+
+    <input
+        type="text"
+        id="className"
+        placeholder="Lớp (VD: 11/5)"
+        maxlength="20"
+    >
+</div>
 
         <label for="posterInput" class="upload-btn">
             CHỌN TÁC PHẨM →
@@ -419,6 +469,16 @@ footer {
 
     </div>
 
+<section class="leaderboard-section">
+    <h2 class="section-title">Bảng xếp hạng</h2>
+    <p class="section-desc">
+        Những tác phẩm có điểm đánh giá cao nhất.
+    </p>
+
+    <div id="leaderboard" class="leaderboard-list">
+        Đang tải bảng xếp hạng...
+    </div>
+</section>
 </main>
 
 <footer>
@@ -430,9 +490,12 @@ footer {
 
 <script>
 const input = document.getElementById("posterInput");
+const participantNameInput = document.getElementById("participantName");
+const classNameInput = document.getElementById("className");
 const preview = document.getElementById("preview");
 const analyzeBtn = document.getElementById("analyzeBtn");
 const resultBox = document.getElementById("result");
+const leaderboardBox = document.getElementById("leaderboard");
 
 let selectedFile = null;
 
@@ -460,13 +523,23 @@ analyzeBtn.addEventListener("click", async function() {
         return;
     }
 
+    const participantName = participantNameInput.value.trim();
+const className = classNameInput.value.trim();
+
+if (!participantName || !className) {
+    alert("Vui lòng nhập họ tên và lớp!");
+    return;
+}
     analyzeBtn.disabled = true;
     analyzeBtn.textContent = "AI ĐANG PHÂN TÍCH...";
     resultBox.textContent = "Đang phân tích poster...";
 
     try {
         const formData = new FormData();
-        formData.append("poster", selectedFile);
+
+formData.append("participant_name", participantName);
+formData.append("class_name", className);
+formData.append("poster", selectedFile);
 
         const response = await fetch("/api/score-poster", {
             method: "POST",
@@ -494,6 +567,7 @@ if (!response.ok) {
     ["Màu sắc", data.color, 15],
     ["Thông điệp", data.message, 15]
 ];
+   
         const escapeHTML = value =>
             String(value ?? "").replace(/[&<>"']/g, c => ({
                 "&": "&amp;",
@@ -579,6 +653,36 @@ document.getElementById("resetBtn").addEventListener("click", function() {
     analyzeBtn.disabled = false;
     analyzeBtn.textContent = "PHÂN TÍCH POSTER";
 });
+async function loadLeaderboard() {
+    try {
+        const response = await fetch("/api/leaderboard");
+        const data = await response.json();
+
+        if (!response.ok) throw new Error("Lỗi tải dữ liệu");
+
+        if (data.length === 0) {
+            leaderboardBox.textContent = "Chưa có bài dự thi.";
+            return;
+        }
+
+        leaderboardBox.innerHTML = data.map((item, index) => `
+            <div class="leaderboard-item">
+                <div>
+                    <strong>#${index + 1} - ${String(item.participant_name).replace(/[&<>"']/g, "")}</strong>
+                    <p>Lớp ${String(item.class_name).replace(/[&<>"']/g, "")}</p>
+                </div>
+                <div class="leaderboard-score">
+                    ${item.total_score}/100
+                </div>
+            </div>
+        `).join("");
+
+    } catch (error) {
+        console.error(error);
+        leaderboardBox.textContent = "Không thể tải bảng xếp hạng.";
+    }
+}     
+loadLeaderboard();
 </script>
 
 </body>

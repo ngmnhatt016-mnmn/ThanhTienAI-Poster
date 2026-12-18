@@ -3,6 +3,8 @@ const cors = require("cors");
 const multer = require("multer");
 const dotenv = require("dotenv");
 const { GoogleGenAI } = require("@google/genai");
+const { createClient } = require("@supabase/supabase-js");
+const { randomUUID } = require("crypto");
 
 dotenv.config();
 
@@ -19,6 +21,12 @@ if (!process.env.GEMINI_API_KEY) {
 const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY
 });
+console.log("Supabase key:", process.env.SUPABASE_PUBLISHABLE_KEY?.slice(0, 15));
+const supabase = createClient(
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_PUBLISHABLE_KEY
+);
+
 
 const upload = multer({
     storage: multer.memoryStorage(),
@@ -37,6 +45,14 @@ app.post("/api/score-poster", upload.single("poster"), async (req, res) => {
                 error: "Chưa tải poster lên!"
             });
         }
+        const participantName = req.body.participant_name?.trim();
+const className = req.body.class_name?.trim();
+
+if (!participantName || !className) {
+    return res.status(400).json({
+        error: "Vui lòng nhập họ tên và lớp!"
+    });
+}
 
         console.log("Đã nhận poster:", req.file.originalname);
 
@@ -142,10 +158,57 @@ YÊU CẦU:
         const evaluation = JSON.parse(
             text.replace(/```json|```/g, "").trim()
         );
+        const filePath = randomUUID() + "-" + Date.now();
+
+const { error: uploadError } = await supabase
+    .storage
+    .from("posters")
+    .upload(filePath, req.file.buffer, {
+        contentType: req.file.mimetype,
+        upsert: false
+    });
+
+if (uploadError) {
+    throw uploadError;
+}
+
+const { data: publicUrlData } = supabase
+    .storage
+    .from("posters")
+    .getPublicUrl(filePath);
+
+const posterUrl = publicUrlData.publicUrl;
+const { data: savedSubmission, error: saveError } = await supabase
+    .from("submissions")
+    .insert({
+        participant_name: participantName,
+        class_name: className,
+        poster_url: posterUrl,
+        total_score: evaluation.total,
+        scores: {
+            content: evaluation.content,
+            creativity: evaluation.creativity,
+            layout: evaluation.layout,
+            color: evaluation.color,
+            message: evaluation.message
+        },
+        overall: evaluation.overall,
+        suggestions: evaluation.suggestions
+    })
+    .select()
+    .single();
+
+if (saveError) {
+    throw saveError;
+}
 
         console.log("Phân tích poster thành công.");
 
-        return res.json(evaluation);
+        return res.json({
+    ...evaluation,
+    submissionId: savedSubmission.id,
+    posterUrl: posterUrl
+});
 
     } catch (error) {
         console.error("LỖI PHÂN TÍCH:", error);
@@ -156,6 +219,29 @@ YÊU CẦU:
     }
 });
 
+app.get("/api/leaderboard", async (req, res) => {
+    try {
+        const { data, error } = await supabase
+            .from("submissions")
+            .select("id, created_at, participant_name, class_name, poster_url, total_score")
+            .order("total_score", { ascending: false })
+            .order("created_at", { ascending: true })
+            .limit(100);
+
+        if (error) {
+            throw error;
+        }
+
+        return res.json(data);
+
+    } catch (error) {
+        console.error("LỖI LẤY BẢNG XẾP HẠNG:", error);
+
+        return res.status(500).json({
+            error: "Không thể tải bảng xếp hạng."
+        });
+    }
+});
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
